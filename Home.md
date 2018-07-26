@@ -17,6 +17,7 @@ addUser(adminCredential:bytes, userName:string, userCredential:bytes)
     user = 'newAccountName=$userName'
     usercred = 'newAccountCredential=$userCredential'
 
+    // Invoke the SOAP request to make CWS add the new user
     result = management.processMember(user, cred, credtype, action, user, usercred)
 
     if result.returnCode == 200: // HTTP Success
@@ -49,6 +50,7 @@ createCircle(userName:string, userCredential:bytes, name:string)
     action = 'action="CREATE"'
     circle = 'circleName=$name'
 
+    // Invoke the SOAP request to make CWS add a new Circle
     result = management.processCircle(user, cred, credtype, action, circle)
 
     if result.returnCode == 200: // HTTP Success
@@ -82,6 +84,7 @@ addTrustee(userName:string, userCredential:bytes, circleId:string, memberId:stri
     member = 'memberId=$memberId'
     trust = 'trustLevel="WRITE"' // set to ADMIN if the Trustee should also add/remove trustees
 
+    // Invoke the SOAP request to make CWS add a Trustee
     result = management.processTrustee(user, cred, credtype, action, circle, member, trust)
 
     if result.returnCode != 200: // HTTP Warning/Error
