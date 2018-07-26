@@ -33,7 +33,9 @@ addUser adminCredential, userName, userCredential :
 ```
 
 ```Variables: Admin Password, newAccountName, newCredeential
+
 management::processMember(accountName="admin", credentialType="PASSPHRASE", credential="<ADMIN SECRET>", action="CREATE", newAccountName="<Account Name>", newCredential="<User Credentials>")
+
 ```
 Return: 
 - UUID (New Member ID) only if returnCode == 200
