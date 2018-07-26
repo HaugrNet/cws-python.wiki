@@ -11,7 +11,7 @@ so that he can store crypted files.
 Client Server Communication:
 WSCall:
 
-`
+```
 // CWS SOAP call to create a new User Account
 addUser adminCredential, userName, userCredential :
     // First, the data for the requesting user (must be the System Administrator)
@@ -30,7 +30,7 @@ addUser adminCredential, userName, userCredential :
         return result.memberId
     else // Error
         log.error(result.returnMessage)
-`
+```
 
 ```Variables: Admin Password, newAccountName, newCredeential
 management::processMember(accountName="admin", credentialType="PASSPHRASE", credential="<ADMIN SECRET>", action="CREATE", newAccountName="<Account Name>", newCredential="<User Credentials>")
