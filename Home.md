@@ -1,28 +1,23 @@
 Welcome to the cws-python wiki!
 
+# Use Cases supported by the client
 
-Use Cases supported by the client:
-
-
-***
-_As a systems administrator_
-_I can add a new user_
-_so that he can store crypted files._
-
+## Create Account
+_As the system administrator, I can add a new user - so that user can store encrypted files._
 ```
 // CWS SOAP call to create a new User Account
-addUser(adminCredential:bytes, userName:string, userCredential:bytes):
+addUser(adminCredential:bytes, userName:string, userCredential:bytes)
     // First, the data for the requesting user (must be the System Administrator)
     user = 'accountName="admin"'
     cred = 'credential=adminCredential'
-    credtype = "PASSPHRASE"
+    credtype = 'credentialType="PASSPHRASE"'
 
     // Now the request specific details
     action = 'action="CREATE"'
     user = 'newAccountName=$userName'
     usercred = 'newAccountCredential=$userCredential'
 
-    result = management.process(user, cred, credtype, action, user, usercred)
+    result = management.processMember(user, cred, credtype, action, user, usercred)
 
     if result.returnCode == 200: // HTTP Success
         return result.memberId
@@ -32,21 +27,44 @@ addUser(adminCredential:bytes, userName:string, userCredential:bytes):
         log.error(result.returnMessage)
 ```
 Return Codes:
- - 200: success
+ - 200: Success
  - 401: Authorization warning, the requesting user could not be found
  - 403: Authentication warning, the request is not permitted for the requesting user
- - 405: Authentication warning, the request is not permitted for the requesting user
+ - 404: Constraint warning, the account already exists
  - 406: Verification warning, request is missing information
- - 596: Constraint error, the account already exists
+***
 
-------------------------------
+## Create Circle
+_As a content editor, I can add a new workspace representing a new circle - so that all members of that workspace can read all files encrypted within that workspace._
+```
+// CWS SOAP call to create a new User Account
+createCircle(userName:string, userCredential:bytes, name:string)
+    // First, the data for the requesting user
+    user = 'accountName=$userName'
+    cred = 'credential=userCredential'
+    credtype = 'credentialType="PASSPHRASE"'
 
-As a content editor
-I can add a new workspace representing a new circle
-so that all members of that workspace can read all files crypted within that workspace.
+    // Now the request specific details
+    action = 'action="CREATE"'
+    circle = 'circleName=$name'
 
---------------------------------
+    result = management.processCircle(user, cred, credtype, action, circle)
 
+    if result.returnCode == 200: // HTTP Success
+        return result.memberId
+    else
+        // Warning: 4xx: Request problem, see return message for details
+        // Error 5xx: Internal CWS problem, may require Administrator support)
+        log.error(result.returnMessage)
+```
+Return Codes:
+ - 200: Success
+ - 401: Authorization warning, the requesting user could not be found
+ - 403: Authentication warning, the request is not permitted for the requesting user
+ - 404: Constraint warning, a Circle with this name already exists
+***
+
+## Add Trustee
 As a workspace admin,
 I can add a new user to my workspace 
 so that user is automatically in the circle.
