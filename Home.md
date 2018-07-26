@@ -4,43 +4,40 @@ Welcome to the cws-python wiki!
 Use Cases supported by the client:
 
 
-As a systems administrator 
-I can add a new user 
-so that he can store crypted files.
-
-Client Server Communication:
-WSCall:
+***
+_As a systems administrator_
+_I can add a new user_
+_so that he can store crypted files._
 
 ```
 // CWS SOAP call to create a new User Account
-addUser adminCredential, userName, userCredential :
+addUser(adminCredential:bytes, userName:string, userCredential:bytes):
     // First, the data for the requesting user (must be the System Administrator)
     user = 'accountName="admin"'
-    cred = 'credential=adminCredential' // adminCredential *must* be a byte array
+    cred = 'credential=adminCredential'
     credtype = "PASSPHRASE"
 
     // Now the request specific details
     action = 'action="CREATE"'
     user = 'newAccountName=$userName'
-    usercred = 'newAccountCredential=$userCredential' // userCredential must be a byte array
+    usercred = 'newAccountCredential=$userCredential'
 
     result = management.process(user, cred, credtype, action, user, usercred)
 
     if result.returnCode == 200: // HTTP Success
         return result.memberId
-    else // Error
+    else
+        // Warning: 4xx: Request problem, see return message for details
+        // Error 5xx: Internal CWS problem, may require Administrator support)
         log.error(result.returnMessage)
 ```
-
-```Variables: Admin Password, newAccountName, newCredeential
-
-management::processMember(accountName="admin", credentialType="PASSPHRASE", credential="<ADMIN SECRET>", action="CREATE", newAccountName="<Account Name>", newCredential="<User Credentials>")
-
-```
-Return: 
-- UUID (New Member ID) only if returnCode == 200
-- ReturnCode - <> 200 is an error
-- returnMessage - stating the nature of the problem
+Return Codes:
+ - 200: success
+ - 401: Authorization warning, the requesting user could not be found
+ - 403: Authentication warning, the request is not permitted for the requesting user
+ - 405: Authentication warning, the request is not permitted for the requesting user
+ - 406: Verification warning, request is missing information
+ - 596: Constraint error, the account already exists
 
 ------------------------------
 
