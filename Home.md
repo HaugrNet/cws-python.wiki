@@ -101,10 +101,37 @@ Return Codes:
  - 404: Constraint warning, if the trustee already exists
 ***
 
---------------------------
-As a workspace admin,
-I can remove a user from my workspace 
-so that user is no longer in the circle.
+## Remove Trustee
+_As a workspace admin, I can remove a user from my workspace - so that user is no longer in the circle._
+```
+// CWS SOAP call to remove a Trustee
+removeTrustee(userName:string, userCredential:bytes, circleId:string, memberId:string)
+    // First, the data for the requesting user
+    user = 'accountName=$userName'
+    cred = 'credential=userCredential'
+    credtype = 'credentialType="PASSPHRASE"'
+
+    // Now the request specific details
+    action = 'action="REMOVE"'
+    circle = 'circleId=$circleId'
+    member = 'memberId=$memberId'
+
+    // Invoke the SOAP request to make CWS remove the Trustee
+    result = management.processTrustee(user, cred, credtype, action, circle, member, trust)
+
+    if result.returnCode != 200: // HTTP Warning/Error
+        // Warning: 4xx: Request problem, see return message for details
+        // Error 5xx: Internal CWS problem, may require Administrator support)
+        log.error(result.returnMessage)
+
+    return None
+```
+Return Codes:
+ - 200: Success
+ - 401: Authorization warning, the requesting user could not be found
+ - 403: Authentication warning, the request is not permitted for the requesting user
+ - 404: Constraint warning, if no such trustee exists
+***
 
 --------------------------
 
