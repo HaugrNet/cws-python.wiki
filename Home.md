@@ -25,6 +25,7 @@ addUser(adminCredential:bytes, userName:string, userCredential:bytes)
         // Warning: 4xx: Request problem, see return message for details
         // Error 5xx: Internal CWS problem, may require Administrator support)
         log.error(result.returnMessage)
+        return None
 ```
 Return Codes:
  - 200: Success
@@ -37,7 +38,7 @@ Return Codes:
 ## Create Circle
 _As a content editor, I can add a new workspace representing a new circle - so that all members of that workspace can read all files encrypted within that workspace._
 ```
-// CWS SOAP call to create a new User Account
+// CWS SOAP call to create a new Circle
 createCircle(userName:string, userCredential:bytes, name:string)
     // First, the data for the requesting user
     user = 'accountName=$userName'
@@ -51,11 +52,12 @@ createCircle(userName:string, userCredential:bytes, name:string)
     result = management.processCircle(user, cred, credtype, action, circle)
 
     if result.returnCode == 200: // HTTP Success
-        return result.memberId
+        return result.circleId
     else
         // Warning: 4xx: Request problem, see return message for details
         // Error 5xx: Internal CWS problem, may require Administrator support)
         log.error(result.returnMessage)
+        return None
 ```
 Return Codes:
  - 200: Success
@@ -65,9 +67,36 @@ Return Codes:
 ***
 
 ## Add Trustee
-As a workspace admin,
-I can add a new user to my workspace 
-so that user is automatically in the circle.
+_As a workspace admin, I can add a new user to my workspace - so that user is automatically in the circle._
+```
+// CWS SOAP call to add a Member to a Circle as a Trustee
+addTrustee(userName:string, userCredential:bytes, circleId:string, memberId:string)
+    // First, the data for the requesting user
+    user = 'accountName=$userName'
+    cred = 'credential=userCredential'
+    credtype = 'credentialType="PASSPHRASE"'
+
+    // Now the request specific details
+    action = 'action="ADD"'
+    circle = 'circleId=$circleId'
+    member = 'memberId=$memberId'
+    trust = 'trustLevel="WRITE"' // set to ADMIN if the Trustee should also add/remove trustees
+
+    result = management.processTrustee(user, cred, credtype, action, circle, member, trust)
+
+    if result.returnCode != 200: // HTTP Warning/Error
+        // Warning: 4xx: Request problem, see return message for details
+        // Error 5xx: Internal CWS problem, may require Administrator support)
+        log.error(result.returnMessage)
+
+    return None
+```
+Return Codes:
+ - 200: Success
+ - 401: Authorization warning, the requesting user could not be found
+ - 403: Authentication warning, the request is not permitted for the requesting user
+ - 404: Constraint warning, if the trustee already exists
+***
 
 --------------------------
 As a workspace admin,
